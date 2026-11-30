@@ -112,5 +112,23 @@ class FederacionController{
         }
         header('location:index.php?controlador=federacion&accion=partidos');
     }
+    function crearEquipo(){
+        try {
+            //Chequear datos rellenos
+            if(empty($_POST['nombre']) || empty($_POST['cp'])){
+                throw new Exception('Rellenar nombre y cpp de equipo');
+            }
+           $resultado=$this->modeloE->crearEquipo($_POST['nombre'],$_POST['cp']) ;
+           if($resultado==-1){
+                throw new Exception('Ya existe un equipo con ese nombre');
+           }else{
+            $_SESSION['mensajes'][]='Equipo creado con id '.$resultado;
+           }
+
+        } catch (\Throwable $th) {
+             $_SESSION['error'][]=$th->getMessage();
+        }
+        header('location:index.php?controlador=federacion&accion=usuarios');
+    }
 }
 ?>

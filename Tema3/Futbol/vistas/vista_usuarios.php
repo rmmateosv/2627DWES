@@ -14,6 +14,12 @@
         require RAIZ.'/vistas/menu.php';
      ?>
     <h1>LIGA DE FÚTBOL ies AUGUSTÓBRIGA</h1>
+    <h2>Gestión de Equipos</h2>
+    <form action="index.php?controlador=federacion&accion=crearEquipo" method="post">
+        <input type="text" name="nombre" id="" placeholder="Nombre Equipo">
+        <input type="text" name="cp" id="" placeholder="CP">
+        <button type="submit" name="crearE">Crear Equipo</button>
+    </form>
     <h2>Gestión de Usuarios</h2>
     <div>
         <form action="index.php?controlador=login&accion=crearU" method="post">

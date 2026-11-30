@@ -15,6 +15,30 @@
      ?>
     <h1>LIGA DE FÚTBOL ies AUGUSTÓBRIGA</h1>
     <h2>Jugadores</h2>
+    <h3>Equipo:<?php echo (isset($equipo)?$equipo->getNombre():''); ?></h3>
+    <h4>Estadísitica de Equipo</h4>
+    <table class="table">
+        <tr>
+            <td>Jugados</td>
+            <td>Ganados</td>
+            <td>Perdidos</td>
+            <td>Empatados</td>
+            <td>Goles a favor</td>
+            <td>Goles en contra</td>
+        </tr>
+        <?php 
+        if(isset($estadistica)){
+            echo '<tr>';
+            echo '<td>'.$estadistica['jugados'].'</td>';
+            echo '<td>'.$estadistica['ganados'].'</td>';
+            echo '<td>'.$estadistica['jugados'] - $estadistica['ganados'] - $estadistica['empatados'].'</td>';
+            echo '<td>'.$estadistica['empatados'].'</td>';
+            echo '<td>'.$estadistica['golesFavor'].'</td>';
+            echo '<td>'.$estadistica['golesContra'].'</td>';
+            echo '</tr>';
+        }
+         ?>
+    </table>
     <?php 
         require RAIZ.'/vistas/pie.php';
      ?>

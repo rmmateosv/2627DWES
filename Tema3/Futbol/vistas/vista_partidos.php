@@ -75,6 +75,10 @@
                     echo '<form action="index.php?controlador=federacion&accion=arbitros" method="post">';
                     echo '<button type="submit" name="arbitros" value="'.$p->getId().'">Árbitros</button>';
                     echo '</form>';
+                    //Botón borrar partido
+                    echo '<form action="index.php?controlador=federacion&accion=borrarP" method="post">';
+                    echo '<button type="submit" name="borrar" value="'.$p->getId().'">Borrar</button>';
+                    echo '</form>';
                     echo '</td>';
                     echo '</tr>';
                 }

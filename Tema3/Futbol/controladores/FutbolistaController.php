@@ -6,6 +6,10 @@ class FutbolistaController{
 
     function __construct()
     {
+        //Comprobar el perfil del usuario
+        if($_SESSION['usuario']->getPerfil()!='J'){
+            header('location:index.php');
+        }
         try {
             $this->modeloE = new ModeloEquipo();
         } catch (\Throwable $th) {

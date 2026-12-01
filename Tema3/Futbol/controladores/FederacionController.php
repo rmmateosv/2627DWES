@@ -12,6 +12,10 @@ class FederacionController{
 
     function __construct()
     {
+        //Comprobar el perfil del usuario
+        if($_SESSION['usuario']->getPerfil()!='F'){
+            header('location:index.php');
+        }
         $this->modeloL = new ModeloLogin();
         $this->modeloE = new ModeloEquipo();
         $this->modeloP = new ModeloPartido();
@@ -129,6 +133,23 @@ class FederacionController{
              $_SESSION['error'][]=$th->getMessage();
         }
         header('location:index.php?controlador=federacion&accion=usuarios');
+    }
+    function borrarP(){
+        try {
+            if(empty($_POST['borrar'])){
+                throw new Exception('Partido no seleccionado');
+            }
+            //Borrar partido
+            if($this->modeloP->borrarPartido($_POST['borrar'])){
+                 $_SESSION['mensajes'][]='Partido borrado';
+            }
+            else{
+                throw new Exception('Error al borrar el partido');
+            }
+        } catch (\Throwable $th) {
+            $_SESSION['error'][]=$th->getMessage();
+        }
+        header('location:index.php?controlador=federacion&accion=partidos');
     }
 }
 ?>

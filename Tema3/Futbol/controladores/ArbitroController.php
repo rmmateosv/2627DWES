@@ -4,6 +4,10 @@ class ArbitroController{
     private $modeloC;
     function __construct()
     {
+        //Comprobar el perfil del usuario
+        if($_SESSION['usuario']->getPerfil()!='A'){
+            header('location:index.php');
+        }
         $this->modeloC = new ModeloColegiado();
     }
     function cargar(){

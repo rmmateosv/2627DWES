@@ -77,5 +77,52 @@ class ModeloPartido{
         }
         return $resultado;
     }
+    function borrarPartido($id){
+        $resultado = false;
+        try {
+            //Para borrar un partido hay que borrar
+            //también los colegiados del partido.
+            //Como hay que borrar dos tablas,
+            //tenemos que hacer una TRANSACCIÓN.
+            //Paso 1 - Iniciar transacción
+            ConexionBD::$conexion->beginTransaction();
+            //Borrar la tabla colegidos
+            $consulta=ConexionBD::$conexion->prepare('DELETE from colegiados 
+                                    where id_partido = ?');
+            if($consulta->execute(array($id))){
+                //Si no se borra ningún colegiado RowCount()==0, no pasa nada
+                //ya que puede haber partidos sin colegiados.
+                //No lanzamos excepción
+
+                //Borrar partido
+                $consulta=ConexionBD::$conexion->prepare('DELETE from partidos 
+                                    where id=?');
+                if($consulta->execute(array($id))){
+                    //Hay que comprobar si se ha borrado el partido rowCount()==1
+                    //Si no, error
+                    if($consulta->rowCount()==1){
+                        $resultado=true;
+                        //Terminar transacción
+                        //Si todo va bien, hacer los cambios definitios => commit
+                        ConexionBD::$conexion->commit();
+                    }
+                    else{
+                        throw new Exception('Partido con id '.$id.' no borrado');
+                    }
+                }
+                else{
+                    throw new Exception('Error al ejecutar borrado de partido');
+                }
+            }
+            else{
+                throw new Exception('Error al ejecutar el borrado de colegiado');
+            }            
+        } catch (\Throwable $th) {
+            //Si se produce error, deshacer todo => rollback
+            ConexionBD::$conexion->rollback();
+            throw $th;
+        }
+        return $resultado;
+    }
 }
 ?>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script>
+        const urlBase = 'http://3.93.59.29/2627DWES/Tema5/APITareas/public/api/tareas';
+        let tareas = [];
+
+        async function cargarTareas() {
+            try {
+                //Llama a la API por GET para obtener las tareas
+                const respuesta = await fetch(urlBase);
+                if (!respuesta.ok) {
+                    throw new Error("Error al acceder a la API para obtener tareas:" + respuesta.status);
+                }
+                tareas = await respuesta.json();
+                console.log(tareas);
+                rellenarTabla(null);
+            } catch (error) {
+                console.log("Error:" + error);
+                console.log("Estado:" + error.status);
+                console.log("Mensaje de error:" + error.message);
+            }
+        }
+        async function crearTarea() {
+            try {
+                //REcuperamos datos del formulario
+                const parametros = new URLSearchParams({
+                    'descripcion': document.getElementById("descripcion").value
+                })
+                //Llamamos a la API por POST
+                const respuesta = await fetch(urlBase + '?' + parametros, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                })
+                if (!respuesta.ok) {
+                    throw new Error("Error al crear la tarea");
+
+                }
+                else {
+                    cargarTareas(null)
+                }
+            } catch (error) {
+                console.log("Error:" + error);
+                console.log("Estado:" + error.status);
+                console.log("Mensaje de error:" + error.message);
+            }
+
+        }
+        async function modificar(id){
+            try {
+                //REcuperamos datos del formulario
+                const completada = (document.getElementById("c"+id).checked?1:0);
+                const parametros = new URLSearchParams({
+                    'descripcion': document.getElementById("d"+id).value,
+                    'completada': completada
+                })
+                //Llamamos a la API por POST
+                const respuesta = await fetch(urlBase+'/'+id + '?' + parametros, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                })
+                if (!respuesta.ok) {
+                    throw new Error("Error al crear la tarea");
+
+                }
+                else {
+                    cargarTareas(null)
+                }
+            } catch (error) {
+                console.log("Error:" + error);
+                console.log("Estado:" + error.status);
+                console.log("Mensaje de error:" + error.message);
+            }
+        }
+        async function borrar(id) {
+            try {
+                //Llamamos a la API por DELETE
+                const respuesta = await fetch(urlBase + '/' + id, {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                })
+                if (!respuesta.ok) {
+                    throw new Error("Error al borrar la tarea");
+
+                }
+                else {
+                    cargarTareas(null)
+                }
+            } catch (error) {
+                console.log("Error:" + error);
+                console.log("Estado:" + error.status);
+                console.log("Mensaje de error:" + error.message);
+            }
+        }
+        function rellenarTabla(id_modificar) {
+            let tabla = document.getElementById("tablaT");
+            tabla.innerHTML = "<tr><td>ID</td><td>Descripcion</td>" +
+                "<td>Completada</td><td>Acciones</td></tr>";
+            if (id_modificar == null) {
+                tareas.forEach(t => {
+                    tabla.innerHTML += `<tr>
+                <td>${t.id}</td>
+                <td>${t.descripcion}</td>
+                <td>${t.completada}</td>
+                <td><button type="button" onclick="rellenarTabla(${t.id})">✏️</button>
+                    <button type="button" onclick="borrar(${t.id})">🗑️</button></td>
+                </tr>`
+                });
+            } else {
+                tareas.forEach(t => {
+                    if (t.id != id_modificar) {
+                        tabla.innerHTML += `<tr>
+                        <td>${t.id}</td>
+                        <td>${t.descripcion}</td>
+                        <td>${t.completada}</td>
+                        <td><button type="button" onclick="rellenarTabla(${t.id})">✏️</button>
+                            <button type="button" onclick="borrar(${t.id})">🗑️</button></td>
+                        </tr>`
+                    }
+                    else{
+                        const resultado = t.completada==1?'checked':''
+                        tabla.innerHTML += `<tr>
+                        <td>${t.id}</td>
+                        <td><input id="d${t.id}" type="text" value="${t.descripcion}" placeholder="Descripción"></td>
+                        <td><input id="c${t.id}" type="checkbox" `+resultado+`></td>
+                        <td><button type="button" onclick="modificar(${t.id})">✏️</button>
+                            <button type="button" onclick="rellenarTabla(null)">❌</button></td>
+                        </tr>`
+                    }
+                });
+
+            }
+        }
+        cargarTareas(null);
+    </script>
+</head>
+
+<body>
+    <h1>Cliente API REST Tareas</h1>
+    <form action="">
+        <input type="text" id="descripcion" placeholder="descripción"><br>
+        <button type="button" onclick="crearTarea()">Crear</button>
+    </form>
+    <br><br>
+    <table id="tablaT" border="1">
+
+    </table>
+</body>
+
+</html>

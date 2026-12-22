@@ -50,6 +50,16 @@ class TareaController extends Controller
     public function show(Tarea $tarea)
     {
         //
+        try {
+            //code...
+            if($tarea==null){
+                throw new Exception('No existe la tarea');
+            }
+            return $tarea;
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+        
     }
 
     /**
@@ -57,7 +67,24 @@ class TareaController extends Controller
      */
     public function update(Request $request, Tarea $tarea)
     {
-        //
+        try {
+            //Solamente se modfican los datos que vienen como parámetros
+            //Comprobar si viene descrición
+            if(isset($request->descripcion)){
+                //Modificamos la descripción
+                $tarea->descripcion = $request->descripcion;
+            }
+            //Comprobar si viene campletada
+            if(isset($request->completada)){
+                //Modificamos la descripción
+                $tarea->completada = $request->completada;
+            }
+            //Guardamos cambios
+            $tarea->save();
+            return $tarea;
+        } catch (\Throwable $th) {
+            throw $th;
+        }
     }
 
     /**
@@ -66,5 +93,11 @@ class TareaController extends Controller
     public function destroy(Tarea $tarea)
     {
         //
+        try {
+           $tarea->delete();
+           return true; 
+        } catch (\Throwable $th) {
+            throw $th;
+        }
     }
 }
